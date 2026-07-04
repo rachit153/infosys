@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LumaDock - Calm Workspace Lighting</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --ink: #17202a;
+      --muted: #68727d;
+      --paper: #fbfaf6;
+      --surface: #ffffff;
+      --mint: #c9f2de;
+      --teal: #0e6f6d;
+      --coral: #ef7c65;
+      --gold: #f4c768;
+      --line: #e8e1d5;
+      --shadow: 0 20px 60px rgba(23, 32, 42, 0.12);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      min-height: 100vh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      line-height: 1.6;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    img {
+      display: block;
+      max-width: 100%;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      border-bottom: 1px solid rgba(232, 225, 213, 0.82);
+      background: rgba(251, 250, 246, 0.92);
+      backdrop-filter: blur(18px);
+    }
+
+    .nav {
+      width: min(1120px, calc(100% - 40px));
+      min-height: 74px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0;
+    }
+
+    .brand-mark {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--ink);
+      color: var(--gold);
+      font-weight: 900;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .nav-links a {
+      transition: color 160ms ease;
+    }
+
+    .nav-links a:hover {
+      color: var(--teal);
+    }
+
+    .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 48px;
+      padding: 0 22px;
+      border: 0;
+      border-radius: 8px;
+      background: var(--teal);
+      color: #ffffff;
+      font-weight: 800;
+      box-shadow: 0 14px 28px rgba(14, 111, 109, 0.22);
+    }
+
+    .button.secondary {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      box-shadow: none;
+    }
+
+    .hero {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 82px 0 56px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(320px, 0.88fr);
+      align-items: center;
+      gap: 52px;
+    }
+
+    .eyebrow {
+      width: fit-content;
+      margin-bottom: 18px;
+      padding: 7px 12px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 900;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      max-width: 690px;
+      font-size: clamp(2.6rem, 7vw, 5.55rem);
+      line-height: 0.95;
+      letter-spacing: 0;
+    }
+
+    .hero p {
+      max-width: 620px;
+      margin-top: 24px;
+      color: var(--muted);
+      font-size: 1.18rem;
+    }
+
+    .hero-actions {
+      margin-top: 34px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+    }
+
+    .hero-card {
+      position: relative;
+      min-height: 500px;
+      border-radius: 8px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 25% 18%, rgba(244, 199, 104, 0.92) 0 18%, transparent 19%),
+        linear-gradient(145deg, #123232, #0e6f6d 46%, #c9f2de);
+      box-shadow: var(--shadow);
+    }
+
+    .lamp {
+      position: absolute;
+      inset: 46px 44px 54px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.34);
+    }
+
+    .lamp::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 70px;
+      width: 170px;
+      height: 170px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: #fff5c7;
+      box-shadow: 0 0 80px rgba(255, 245, 199, 0.86);
+    }
+
+    .lamp::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 56px;
+      width: 250px;
+      height: 78px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: rgba(23, 32, 42, 0.22);
+      filter: blur(2px);
+    }
+
+    .dock {
+      position: absolute;
+      left: 50%;
+      bottom: 86px;
+      width: min(72%, 290px);
+      height: 78px;
+      transform: translateX(-50%);
+      border-radius: 8px;
+      background: #17202a;
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+    }
+
+    .dock::before {
+      content: "";
+      position: absolute;
+      left: 26px;
+      right: 26px;
+      top: 18px;
+      height: 12px;
+      border-radius: 99px;
+      background: var(--coral);
+    }
+
+    .dock::after {
+      content: "";
+      position: absolute;
+      right: 24px;
+      bottom: 16px;
+      width: 48px;
+      height: 12px;
+      border-radius: 99px;
+      background: var(--mint);
+    }
+
+    .stats {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 22px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--line);
+      overflow: hidden;
+    }
+
+    .stat {
+      min-height: 112px;
+      padding: 24px;
+      background: var(--surface);
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 2rem;
+      line-height: 1;
+      color: var(--teal);
+    }
+
+    .stat span {
+      display: block;
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 0.95rem;
+      font-weight: 700;
+    }
+
+    .section {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 82px 0;
+    }
+
+    .section-heading {
+      max-width: 690px;
+      margin-bottom: 34px;
+    }
+
+    .section-heading h2 {
+      font-size: clamp(2rem, 4vw, 3.25rem);
+      line-height: 1.05;
+      letter-spacing: 0;
+    }
+
+    .section-heading p {
+      margin-top: 14px;
+      color: var(--muted);
+      font-size: 1.04rem;
+    }
+
+    .feature-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .feature {
+      min-height: 260px;
+      padding: 26px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .icon {
+      width: 48px;
+      height: 48px;
+      margin-bottom: 24px;
+      border-radius: 8px;
+      display: grid;
+      place-items: center;
+      background: var(--mint);
+      color: var(--teal);
+      font-size: 1.35rem;
+      font-weight: 900;
+    }
+
+    .feature h3 {
+      font-size: 1.28rem;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .feature p {
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .about-band {
+      background: var(--ink);
+      color: #ffffff;
+    }
+
+    .about {
+      width: min(1120px, calc(100% - 40px));
+      margin: 0 auto;
+      padding: 82px 0;
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 44px;
+      align-items: center;
+    }
+
+    .about-visual {
+      min-height: 390px;
+      border-radius: 8px;
+      background:
+        linear-gradient(90deg, rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(rgba(255, 255, 255, 0.1) 1px, transparent 1px),
+        linear-gradient(145deg, #ef7c65, #f4c768 54%, #c9f2de);
+      background-size: 42px 42px, 42px 42px, auto;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .about-visual::before,
+    .about-visual::after {
+      content: "";
+      position: absolute;
+      border-radius: 8px;
+      background: rgba(23, 32, 42, 0.84);
+    }
+
+    .about-visual::before {
+      width: 48%;
+      height: 32%;
+      left: 12%;
+      top: 18%;
+    }
+
+    .about-visual::after {
+      width: 60%;
+      height: 18%;
+      right: 10%;
+      bottom: 16%;
+    }
+
+    .about h2 {
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.06;
+      letter-spacing: 0;
+    }
+
+    .about p {
+      margin-top: 18px;
+      color: rgba(255, 255, 255, 0.74);
+      font-size: 1.04rem;
+    }
+
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .quote {
+      padding: 30px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--surface);
+    }
+
+    .quote p {
+      color: var(--ink);
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .quote span {
+      display: block;
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 0.94rem;
+      font-weight: 800;
+    }
+
+    .site-footer {
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+
+    .footer-inner {
+      width: min(1120px, calc(100% - 40px));
+      min-height: 138px;
+      margin: 0 auto;
+      padding: 32px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+      color: var(--muted);
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 18px;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    @media (max-width: 860px) {
+      .nav {
+        min-height: auto;
+        padding: 16px 0;
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .nav-links {
+        width: 100%;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .hero,
+      .about {
+        grid-template-columns: 1fr;
+      }
+
+      .hero {
+        padding-top: 52px;
+      }
+
+      .hero-card {
+        min-height: 420px;
+      }
+
+      .stats,
+      .feature-grid,
+      .testimonial-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .section,
+      .about {
+        padding: 62px 0;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .nav,
+      .hero,
+      .stats,
+      .section,
+      .about,
+      .footer-inner {
+        width: min(100% - 28px, 1120px);
+      }
+
+      .nav-links {
+        overflow-x: auto;
+        padding-bottom: 2px;
+        font-size: 0.9rem;
+      }
+
+      .hero p,
+      .section-heading p,
+      .about p {
+        font-size: 1rem;
+      }
+
+      .hero-actions,
+      .footer-inner {
+        align-items: stretch;
+        flex-direction: column;
+      }
+
+      .button {
+        width: 100%;
+      }
+
+      .hero-card {
+        min-height: 360px;
+      }
+
+      .lamp {
+        inset: 30px 24px 42px;
+      }
+
+      .lamp::before {
+        width: 132px;
+        height: 132px;
+      }
+
+      .dock {
+        width: 74%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav" aria-label="Primary navigation">
+      <a class="brand" href="#top" aria-label="LumaDock home">
+        <span class="brand-mark">L</span>
+        <span>LumaDock</span>
+      </a>
+      <div class="nav-links">
+        <a href="#features">Features</a>
+        <a href="#studio">Studio</a>
+        <a href="#reviews">Reviews</a>
+        <a href="#contact">Contact</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">Adaptive desk light</p>
+        <h1 id="hero-title">Light that keeps pace with deep work.</h1>
+        <p>LumaDock is a sculptural desk lamp and wireless charger that shifts color temperature through the day, helping your workspace feel focused, warm, and beautifully uncluttered.</p>
+        <div class="hero-actions">
+          <a class="button" href="#features">Explore features</a>
+          <a class="button secondary" href="#studio">See the setup</a>
+        </div>
+      </div>
+      <div class="hero-card" aria-label="Stylized LumaDock product illustration">
+        <div class="lamp">
+          <div class="dock"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="stats" aria-label="Product highlights">
+      <div class="stat">
+        <strong>18h</strong>
+        <span>ambient schedule memory</span>
+      </div>
+      <div class="stat">
+        <strong>15W</strong>
+        <span>wireless charging pad</span>
+      </div>
+      <div class="stat">
+        <strong>3</strong>
+        <span>focus modes for work, reading, and rest</span>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-heading">
+        <h2>A quieter desk, tuned for your day.</h2>
+        <p>Every detail is designed to reduce visual clutter while giving you quick control over light, power, and mood.</p>
+      </div>
+      <div class="feature-grid">
+        <article class="feature">
+          <div class="icon">01</div>
+          <h3>Sunrise-to-evening glow</h3>
+          <p>Set a daily rhythm once and LumaDock gradually adjusts brightness and warmth as your energy changes.</p>
+        </article>
+        <article class="feature">
+          <div class="icon">02</div>
+          <h3>Built-in charging shelf</h3>
+          <p>A weighted base powers your phone or earbuds while keeping cables out of the center of your workspace.</p>
+        </article>
+        <article class="feature">
+          <div class="icon">03</div>
+          <h3>Instant tactile control</h3>
+          <p>Three soft-touch presets make it easy to move from focused work to reading to a warmer evening mode.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="about-band" id="studio">
+      <div class="about">
+        <div class="about-visual" aria-hidden="true"></div>
+        <div>
+          <p class="eyebrow">Made for small studios</p>
+          <h2>Designed to feel intentional from every angle.</h2>
+          <p>The aluminum body, matte diffuser, and compact base create a product that looks calm on camera, on a nightstand, or beside a stack of notebooks.</p>
+          <p>It is simple enough for beginners to understand at a glance and polished enough to feel like a considered design object.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="reviews">
+      <div class="section-heading">
+        <h2>Early users keep it on all day.</h2>
+        <p>Placeholder notes from designers, students, and remote teams who want less fuss in their workspace.</p>
+      </div>
+      <div class="testimonial-grid">
+        <article class="quote">
+          <p>"The desk finally feels finished. The light is soft, the charger is exactly where I need it, and nothing looks busy."</p>
+          <span>Maya R. / Product Designer</span>
+        </article>
+        <article class="quote">
+          <p>"I use the cool setting for study sessions and the warm preset at night. It is one of those objects that quietly earns its space."</p>
+          <span>Jon Bell / Graduate Student</span>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" id="contact">
+    <div class="footer-inner">
+      <div>
+        <a class="brand" href="#top">
+          <span class="brand-mark">L</span>
+          <span>LumaDock</span>
+        </a>
+        <p>hello@lumadock.example</p>
+      </div>
+      <div class="footer-links" aria-label="Social links">
+        <a href="#">Instagram</a>
+        <a href="#">LinkedIn</a>
+        <a href="#">Support</a>
+      </div>
+    </div>
+  </footer>
+</body>
+</html>
